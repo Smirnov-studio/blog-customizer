@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { ArrowButton } from 'src/ui/arrow-button';
 import { Button } from 'src/ui/button';
 import { Select } from 'src/ui/select';
 import { RadioGroup } from 'src/ui/radio-group';
 import { Separator } from 'src/ui/separator';
+import { Text } from 'src/ui/text';
 import {
 	fontFamilyOptions,
 	fontColors,
@@ -13,6 +14,8 @@ import {
 	defaultArticleState,
 	ArticleStateType,
 } from 'src/constants/articleProps';
+import { useOutsideClickClose } from './hooks/useOutsideClickClose';
+import clsx from 'clsx';
 
 import styles from './ArticleParamsForm.module.scss';
 
@@ -23,6 +26,14 @@ type ArticleParamsFormProps = {
 export const ArticleParamsForm = ({ onApply }: ArticleParamsFormProps) => {
 	const [isOpen, setIsOpen] = useState(false);
 	const [formState, setFormState] = useState(defaultArticleState);
+	const formRef = useRef<HTMLDivElement>(null);
+
+	// Закрытие формы при клике
+	useOutsideClickClose({
+		isOpen,
+		rootRef: formRef,
+		onChange: setIsOpen,
+	});
 
 	const handleReset = () => {
 		setFormState(defaultArticleState);
@@ -58,29 +69,28 @@ export const ArticleParamsForm = ({ onApply }: ArticleParamsFormProps) => {
 	};
 
 	return (
-		<>
+		<div ref={formRef}>
 			<ArrowButton isOpen={isOpen} onClick={() => setIsOpen(!isOpen)} />
 			<aside
-				className={`${styles.container} ${
-					isOpen ? styles.container_open : ''
-				}`}>
+				className={clsx(styles.container, { [styles.container_open]: isOpen })}>
 				<form className={styles.form} onSubmit={handleSubmit}>
-					<div
-						style={{
-							display: 'flex',
-							flexDirection: 'column',
-							gap: '24px',
-							flex: 1,
-						}}>
+					<Text
+						as='h2'
+						size={31}
+						weight={800}
+						uppercase
+						align='left'
+						className={styles.title}>
+						ЗАДАЙТЕ ПАРАМЕТРЫ
+					</Text>
+
+					<div className={styles.formContent}>
 						<Select
 							title='Шрифт'
 							selected={formState.fontFamilyOption}
 							options={fontFamilyOptions}
 							onChange={handleFontFamilyChange}
 						/>
-
-						<Separator />
-
 						<RadioGroup
 							title='Размер шрифта'
 							name='fontSize'
@@ -88,9 +98,6 @@ export const ArticleParamsForm = ({ onApply }: ArticleParamsFormProps) => {
 							selected={formState.fontSizeOption}
 							onChange={handleFontSizeChange}
 						/>
-
-						<Separator />
-
 						<Select
 							title='Цвет шрифта'
 							selected={formState.fontColor}
@@ -106,9 +113,6 @@ export const ArticleParamsForm = ({ onApply }: ArticleParamsFormProps) => {
 							options={backgroundColors}
 							onChange={handleBackgroundColorChange}
 						/>
-
-						<Separator />
-
 						<Select
 							title='Ширина контента'
 							selected={formState.contentWidth}
@@ -128,6 +132,6 @@ export const ArticleParamsForm = ({ onApply }: ArticleParamsFormProps) => {
 					</div>
 				</form>
 			</aside>
-		</>
+		</div>
 	);
 };
