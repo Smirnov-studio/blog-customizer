@@ -38,8 +38,9 @@ export const Text = ({
 	align = 'left',
 	family = 'open-sans',
 	dynamicLite = false,
-}: TextProps) => {
-	const className = clsx(
+	className, // Добавляем className
+}: TextProps & { className?: string }) => {
+	const classNames = clsx(
 		styles.text,
 		styles[`size${size}`],
 		{ [styles.dynamic]: dynamic },
@@ -48,7 +49,9 @@ export const Text = ({
 		{ [styles.uppercase]: uppercase },
 		styles[`${align}`],
 		styles[`${family}`],
-		{ [styles.dynamicLite]: dynamicLite }
+		{ [styles.dynamicLite]: dynamicLite },
+		className // Добавляем переданный className
 	);
-	return <Tag className={className}>{children}</Tag>;
+
+	return <Tag className={classNames}>{children}</Tag>;
 };
